@@ -65,6 +65,7 @@
     go
     nixpkgs-fmt
     nodejs
+    pnpm
     yarn
     mattermost-desktop
     maven
