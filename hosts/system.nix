@@ -68,6 +68,37 @@
       extraBackends = [ pkgs.hplipWithPlugin ];
     };
   };
+  # zram as swap: anonymous pages go into compressed RAM instead of hitting disk
+  zramSwap = {
+    enable = true;
+    memoryPercent = 50;
+    algorithm = "zstd";
+    priority = 5;
+  };
+
+  # hyprland/browser all live in one leaf cgroup (session-1.scope), so
+  # systemd-oomd on user.slice would kill the whole session; earlyoom kills
+  # single processes instead
+  services.earlyoom = {
+    enable = true;
+    freeMemThreshold = 10;
+    freeSwapThreshold = 15;
+    extraArgs = [
+      "--prefer"
+      "^(firefox|firefox-bin|zen|Web Content|Isolated Web Co|Socket Process|Privileged Cont)"
+      "--avoid"
+      "^(Hyprland|.Hyprland-wrapp|start-hyprland|Xwayland|systemd|dbus-daemon|sshd|login)"
+      "--ignore-root-user"
+    ];
+  };
+
+  boot.kernel.sysctl = {
+    "vm.min_free_kbytes" = 524288;
+    "vm.dirty_ratio" = 10;
+    "vm.dirty_background_ratio" = 5;
+    "vm.swappiness" = 100;
+  };
+
   security.rtkit.enable = true;
   environment = {
     binsh = "${pkgs.bash}/bin/bash";
