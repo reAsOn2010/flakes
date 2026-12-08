@@ -15,8 +15,10 @@
     enable = true;
     group = "docker";
     staticConfigOptions = {
+      entryPoints.web.address = ":80";
       providers.docker = {
-        endpoint = "unix://var/run/docker.sock";
+        endpoint = "unix:///var/run/docker.sock";
+        exposedByDefault = false;
       };
     };
   };
