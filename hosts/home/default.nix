@@ -27,7 +27,6 @@ in
     ../../modules/programs/games
     ../../modules/programs/calibre
     ../../modules/programs/android
-    ../../modules/programs/wine
     ../../modules/overlays/overlays.nix
   ];
   networking.firewall.allowedUDPPortRanges = [
