@@ -51,7 +51,8 @@
     maxCacheTtl = 86400;
     maxCacheTtlSsh = 86400;
     pinentry = {
-      package = pkgs.pinentry-qt;
+      # 走 rofi 输入密码，跟随 config.rasi 的主题（原来是 pinentry-qt，无主题、观感很丑）
+      package = pkgs.pinentry-rofi;
     };
   };
   programs.gpg.enable = true;

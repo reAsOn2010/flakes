@@ -64,9 +64,12 @@ in
     size = 24;
   };
 
-  home.packages = with pkgs; [
-    pantheon.pantheon-agent-polkit
-  ];
+  # polkit 认证代理：用 Hyprland 官方的 Qt/QML 实现，替代原来的 pantheon-agent-polkit
+  # （elementary 的 GTK 代理，观感与 Hyprland 不搭且依赖重）。同一时间只能有一个 agent。
+  services.hyprpolkitagent.enable = true;
+  # HM 的 wayland 服务默认 WantedBy graphical-session.target，但这个 session 实际只到
+  # hyprland-session.target，不改的话 hyprpolkitagent.service 永远起不来
+  wayland.systemd.target = "hyprland-session.target";
   systemd.user.targets.hyprland-session.Unit.Wants = [ "xdg-desktop-autostart.target" ];
   gtk = {
     enable = true;
@@ -296,8 +299,5 @@ in
       hl.workspace_rule({ workspace = "7", monitor = "${primary_monitor}", persistent = true })
       hl.workspace_rule({ workspace = "8", monitor = "${primary_monitor}", persistent = true })
     '';
-    # extraConfig = builtins.readFile monitors.hypr-monitor-conf + builtins.readFile ./hyprland.conf + ''
-    #   exec-once = ${pkgs.pantheon.pantheon-agent-polkit}/libexec/policykit-1-pantheon/io.elementary.desktop.agent-polkit
-    # '';
   };
 }

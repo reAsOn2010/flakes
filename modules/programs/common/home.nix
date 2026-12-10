@@ -70,7 +70,6 @@
     mattermost-desktop
     maven
     xarchiver
-    pinentry-qt
     protobuf
     protoc-gen-go
     protoc-gen-go-grpc
