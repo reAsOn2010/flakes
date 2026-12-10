@@ -11,8 +11,8 @@
   ];
 
   time.timeZone = "Asia/Shanghai";
-  time.hardwareClockInLocalTime = true;
-  # time.hardwareClockInLocalTime = false;
+  # RTC 用 UTC 存，避免内核日志时间戳在 NTP 校时后整体跳 8 小时
+  time.hardwareClockInLocalTime = false;
   networking = {
     timeServers = ["ntp.ntsc.ac.cn" "cn.ntp.org.cn"];
     networkmanager.enable = true;
