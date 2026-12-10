@@ -8,6 +8,7 @@
     ../../modules/programs/fonts
     ../../modules/programs/ashell
     ../../modules/programs/steam
+    ../../modules/programs/keepassxc
     # ../../modules/programs/fish
     ../../modules/programs/zsh
     ../../modules/virtualisation

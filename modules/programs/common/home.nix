@@ -5,6 +5,7 @@
     ../ashell/home.nix
     ../shell/home.nix
     ../browser/home.nix
+    ../keepassxc/home.nix
     ../vim/home.nix
     ../vscode/home.nix
     ../scripts/home.nix
@@ -28,7 +29,6 @@
     unstable.ueberzugpp
     unstable.yazi
     # rustdesk
-    keepassxc
     # bitwarden-desktop
     nix-index # nix-locate
     ffmpeg
