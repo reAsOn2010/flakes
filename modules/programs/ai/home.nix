@@ -1,23 +1,26 @@
-{ config, pkgs, unstable, ... }:
+{ config, pkgs, ... }:
 let
-  # ── 插件打包 ────────────────────────────────────────────────────────────────
-  #
-  # dsh-nix 用一个 FOD（`fetchSpecs`）在 build 时跑 `pnpm add` 解析 spec 插件，
-  # 但那个 derivation 的 nativeBuildInputs 里没有 cacert：nixpkgs 的 stdenv 会把
-  # SSL_CERT_FILE 设成 /no-cert-file.crt，pnpm 连 registry.npmjs.org / github.com
-  # 就会 UNABLE_TO_GET_ISSUER_CERT_LOCALLY。这些插件都没有运行时依赖，所以把
-  # 源码固定住、解包成目录，用 `file:` spec 喂给 profile，解析过程不再联网。
-  # compactionWeaveVersion = "0.8.5";
-  # compactionWeaveHash = "sha256-zf0RT/dXfl2uD0Bzlw/KhLKrldYf9kenq+GkE3a4fmw=";
-  compactionWeave = pkgs.stdenvNoCC.mkDerivation rec {
+  # dsh-nix 的模块把插件分成 in-box / pnpm spec / Nix 包三类。Nix 包只有在
+  # 自身带 packageName/packagePath 时才会被识别成插件（否则它无法在 eval 期
+  # 读 package.json，只能按普通依赖处理）。这两个属性放在 passthru 里即可。
+  asPlugin = packageName: drv: drv.overrideAttrs (old: {
+    passthru = (old.passthru or { }) // {
+      inherit packageName;
+      packagePath = drv;
+    };
+  });
+
+  # 插件直接作为 Nix 包交给 dsh-nix 的模块，链接进 profile 的 node_modules
+  # （activation 时再实体化）。不再写成 `file:` spec：那样 dsh-nix 会额外跑一个
+  # 联网的 pnpm 解析 FOD，还需要手工维护 specsHash；现在解析过程完全离线、可复现。
+  compactionWeave = asPlugin "dsh-compaction-weave" (pkgs.stdenvNoCC.mkDerivation rec {
     pname = "dsh-compaction-weave";
-    version = "0.8.5";
+    version = "0.8.20";
     src = pkgs.fetchurl {
       # 名字必须保留 .tgz 后缀，stdenv 靠它选择解包器。
       name = "dsh-compaction-weave-${version}.tgz";
       url = "https://github.com/NightFrost42/dsh-compaction-weave/releases/download/v${version}/dsh-compaction-weave-${version}.tgz";
-      # url = "https://registry.npmjs.org/dsh-compaction-weave/-/dsh-compaction-weave-${version}.tgz";
-      hash = "sha256-zf0RT/dXfl2uD0Bzlw/KhLKrldYf9kenq+GkE3a4fmw=";
+      hash = "sha256-kxNhpMH8ET4oZaDweTo/t4sGZ1x/auGQlEHVIQU1+1o=";
     };
     dontBuild = true;
     installPhase = ''
@@ -26,26 +29,22 @@ let
       cp -rL . "$out"
       runHook postInstall
     '';
-  };
+  });
 
-  # 同理：这个插件仓库里直接带预构建的 lib/，没有 dependencies，所以固定住
-  # 仓库并用 `file:` spec 喂进去即可，不必让 pnpm 去 github.com 上 clone
-  # （沙箱里同样会 SSL 校验失败）。
-  balanceWhale = pkgs.fetchFromGitHub {
+  # 这个插件仓库里自带预构建的 lib/，没有依赖，固定到发布 tag 即可。
+  balanceWhale = asPlugin "dsh-whale-widget" (pkgs.fetchFromGitHub {
     owner = "MeteorNOX";
     repo = "DeepSeek-Balance-Whale-Widget";
-    rev = "5247dd6813d6e4430728f39ccc63d43cda046022";
-    hash = "sha256-sbO0dRDNoieBZlXnj5vahAdLpUv/Tm40dTo9+MmNBEA=";
-  };
+    tag = "v0.4.3";
+    hash = "sha256-TNfXvFa7QbrkY7BY5PfU7ANKCFfoUAGhF3ElgcU2DlM=";
+  });
 in
 {
   programs.dsh = {
     enable = true;
-    # dsh-nix 自己钉的是 deepseek-harness 0.1.0-rc.5，而 dsh-compaction-weave
-    # 声明 engines.dsh = ">=0.2.2-rc.1 <1.0.0-0"；用 nixpkgs-unstable 的
-    # 0.2.2-rc.3（有二进制缓存）。profile 工件格式在 0.2.x 未变，仍由下面
-    # dsh-nix 的 HM 模块生成。
-    package = unstable.deepseek-harness;
+    # nixpkgs-unstable 还停在 0.2.2-rc.3；0.3.0-rc.2 由 overlays/deepseek-harness.nix
+    # 打包。等 nixpkgs 跟进后可改回 unstable.deepseek-harness。
+    package = pkgs.deepseek-harness;
     profiles.headless = {
       plugins = [
         "@deepseek-ai/dsh-base"
@@ -56,13 +55,11 @@ in
       plugins = [
         "@deepseek-ai/dsh-base"
         "@deepseek-ai/dsh-web-app"
-        ("file:" + toString compactionWeave)
-        ("file:" + toString balanceWhale)
+        compactionWeave
+        balanceWhale
       ];
-      # 注意：这个 FOD 的输出路径只由 outputHash + name 决定，与 specs 内容无关。
-      # 改了 plugins 里的 spec 就必须清空这里重新发现哈希（否则 Nix 会直接复用
-      # 上一次的解析结果：本次就因此静默留下了一个名为 "null" 的不存在层）。
-      specsHash = "sha256-I9dJZ+xxu9VDsZW9PlkLU+fUihDCSV8VBX8A3PlyEe8=";
+      # 模型/UI 配置由 dsh 运行时写进 ~/.dsh/profiles/web/cordis.patch.yml；
+      # dsh-nix 的 activation 会做三方合并，更新 profile 时不会覆盖这些条目。
     };
   };
 

@@ -88,6 +88,7 @@
     lsof
     autossh
     nix-top
+    xdg-user-dirs
 
     # vnc client
     remmina
@@ -99,8 +100,7 @@
     deluge
 
     # NUR
-    # nur.repos.xddxdd.baidunetdisk
-    xdg-user-dirs
+    nur.repos.xddxdd.baidupcs-go
     # config.nur.repos.linyinfeng.rimePackages.rime-ice
   ];
 

@@ -3,4 +3,6 @@
   (final: prev: {
     rambox = prev.callPackage ./rambox { };
   })
+  # deepseek-harness: 新版本 nixpkgs 尚未收录时本地打包
+  (import ./deepseek-harness.nix)
 ]
