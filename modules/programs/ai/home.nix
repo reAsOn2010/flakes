@@ -38,6 +38,24 @@ let
     tag = "v0.4.3";
     hash = "sha256-TNfXvFa7QbrkY7BY5PfU7ANKCFfoUAGhF3ElgcU2DlM=";
   });
+
+  # 长期记忆插件，从 npm 发布包拉取（包内自带预构建 lib/，无运行时依赖）。
+  cognitionEngine = asPlugin "dsh-cognition-engine" (pkgs.stdenvNoCC.mkDerivation rec {
+    pname = "dsh-cognition-engine";
+    version = "0.16.67";
+    src = pkgs.fetchurl {
+      name = "dsh-cognition-engine-${version}.tgz";
+      url = "https://registry.npmjs.org/dsh-cognition-engine/-/dsh-cognition-engine-${version}.tgz";
+      hash = "sha256-YyGqIeEnUIn2E83BNbqL+5nWXEeLleiUAafxXbxtu8E=";
+    };
+    dontBuild = true;
+    installPhase = ''
+      runHook preInstall
+      mkdir -p "$out"
+      cp -rL . "$out"
+      runHook postInstall
+    '';
+  });
 in
 {
   programs.dsh = {
@@ -57,6 +75,7 @@ in
         "@deepseek-ai/dsh-web-app"
         compactionWeave
         balanceWhale
+        cognitionEngine
       ];
       # 模型/UI 配置由 dsh 运行时写进 ~/.dsh/profiles/web/cordis.patch.yml；
       # dsh-nix 的 activation 会做三方合并，更新 profile 时不会覆盖这些条目。
