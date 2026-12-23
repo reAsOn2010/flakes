@@ -1,6 +1,6 @@
-# DeepSeek Harness 0.3.0-rc.2，基于 nixpkgs master 的打包脚本。
+# DeepSeek Harness 0.3.0-rc.4，基于 nixpkgs master 的打包脚本。
 #
-# nixpkgs-unstable 目前还停在 0.2.2-rc.3，而上游已经发布 0.3.0-rc.2。这里先
+# nixpkgs-unstable 落后于上游，而上游已经发布 0.3.0-rc.4。这里先
 # 在本地打包新版本，等 nixpkgs 跟进后删掉本文件、把 overlay 去掉即可。
 #
 # 相比 nixpkgs 原脚本做了两点调整：
@@ -28,9 +28,9 @@ let
     [ pnpm_11 ] ++ lib.optionals stdenv.hostPlatform.isLinux [ bubblewrap ]
   );
 
-  version = "0.3.0-rc.2";
-  # dsh-v0.3.0-rc.2 指向的 commit，等价于 nixpkgs 打包时从 .git 读出的 HEAD。
-  sourceCommit = "3c8592f5417a5cb74e52832ac656260f3a3b58ee";
+  version = "0.3.0-rc.4";
+  # dsh-v0.3.0-rc.4 指向的 commit，等价于 nixpkgs 打包时从 .git 读出的 HEAD。
+  sourceCommit = "22a53e17f6b4c38096bfa655da76c46f2f9887b3";
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "deepseek-harness";
@@ -43,7 +43,7 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "deepseek-ai";
     repo = "deepseek-harness";
     tag = "dsh-v${finalAttrs.version}";
-    hash = "sha256-0c8NkpQYQ64CLh2zvP/I0w2QIeQYqSPijsOxE52qMNI=";
+    hash = "sha256-TdKJ3hVAZJ98WFANd0FyX0HYNCOEkDkWkXp0/8anEDs=";
   };
 
   # internalModules() calls node-addon-require-builtin unconditionally, but

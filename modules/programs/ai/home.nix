@@ -15,12 +15,12 @@ let
   # 联网的 pnpm 解析 FOD，还需要手工维护 specsHash；现在解析过程完全离线、可复现。
   compactionWeave = asPlugin "dsh-compaction-weave" (pkgs.stdenvNoCC.mkDerivation rec {
     pname = "dsh-compaction-weave";
-    version = "0.8.20";
+    version = "0.8.26";
     src = pkgs.fetchurl {
       # 名字必须保留 .tgz 后缀，stdenv 靠它选择解包器。
       name = "dsh-compaction-weave-${version}.tgz";
       url = "https://github.com/NightFrost42/dsh-compaction-weave/releases/download/v${version}/dsh-compaction-weave-${version}.tgz";
-      hash = "sha256-kxNhpMH8ET4oZaDweTo/t4sGZ1x/auGQlEHVIQU1+1o=";
+      hash = "sha256-PDJ7KCt29r8fNbytf5Sgd3WRlnupNjDcutG8c3qX8rw=";
     };
     dontBuild = true;
     installPhase = ''
@@ -42,11 +42,11 @@ let
   # 长期记忆插件，从 npm 发布包拉取（包内自带预构建 lib/，无运行时依赖）。
   cognitionEngine = asPlugin "dsh-cognition-engine" (pkgs.stdenvNoCC.mkDerivation rec {
     pname = "dsh-cognition-engine";
-    version = "0.16.67";
+    version = "0.16.68";
     src = pkgs.fetchurl {
       name = "dsh-cognition-engine-${version}.tgz";
       url = "https://registry.npmjs.org/dsh-cognition-engine/-/dsh-cognition-engine-${version}.tgz";
-      hash = "sha256-YyGqIeEnUIn2E83BNbqL+5nWXEeLleiUAafxXbxtu8E=";
+      hash = "sha256-KgI1TTdE7qI4hX85AF2i59qlY3OV+wA9S1CwJQmQ1Z0=";
     };
     dontBuild = true;
     installPhase = ''
@@ -60,7 +60,7 @@ in
 {
   programs.dsh = {
     enable = true;
-    # nixpkgs-unstable 还停在 0.2.2-rc.3；0.3.0-rc.2 由 overlays/deepseek-harness.nix
+    # nixpkgs-unstable 还停在 0.2.2-rc.3；0.3.0-rc.4 由 overlays/deepseek-harness.nix
     # 打包。等 nixpkgs 跟进后可改回 unstable.deepseek-harness。
     package = pkgs.deepseek-harness;
     profiles.headless = {
