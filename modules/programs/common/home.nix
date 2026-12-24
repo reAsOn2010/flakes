@@ -46,7 +46,9 @@
     fastfetch
     conky
     skopeo
-    wechat
+    # release-26.05 的 wechat 仍停在 4.1.1.4，腾讯已拒绝旧版登录（提示“版本过低”）；
+    # nixpkgs-unstable 已更新到 4.1.13.29，先用 unstable 的包
+    unstable.wechat
 
     # develop tools
     git-filter-repo
