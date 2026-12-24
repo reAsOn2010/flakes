@@ -2,6 +2,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ./tailscale-relay.nix
   ] ++ [
     ../../modules/desktop/hyprland
     ../../modules/programs/openvpn
