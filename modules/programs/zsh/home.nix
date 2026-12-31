@@ -8,8 +8,8 @@ in
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
     shellAliases = {
-      os-switch = "sudo nixos-rebuild switch --flake \"$HOME/flakes#\"";
-      os-test = "sudo nixos-rebuild test --flake \"$HOME/flakes#\"";
+      os-switch = "sudo nixos-rebuild switch --flake \"$HOME/flakes#\" --print-build-logs";
+      os-test = "sudo nixos-rebuild test --flake \"$HOME/flakes#\" --print-build-logs";
       ops-shell = "nix develop \"$HOME/flakes#ops\"";
       qt-shell = "nix develop \"$HOME/flakes#qt\"";
       vault-dev = "[[ -f .envrc ]] || touch .envrc && " +

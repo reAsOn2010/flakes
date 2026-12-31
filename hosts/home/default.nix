@@ -21,7 +21,7 @@ in
     # ../../modules/programs/fish
     ../../modules/programs/zsh
     ../../modules/virtualisation
-    # ../../modules/programs/rustdesk
+    ../../modules/programs/rustdesk
     # ../../modules/programs/clash
     # ../../modules/programs/syncthing
     ../../modules/programs/it-tools

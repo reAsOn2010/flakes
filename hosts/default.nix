@@ -1,9 +1,16 @@
 { system, self, inputs, user, ... }:
+let
+  # allow use unstable pkgs in nixos modules and hm.
+  unstable = import inputs.nixpkgs-unstable {
+    inherit system;
+    config.allowUnfree = true;
+  };
+in
 {
   pat = inputs.nixpkgs.lib.nixosSystem {
     # yakumo's pat-edu office computer config
     inherit system;
-    specialArgs = { inherit inputs user; };
+    specialArgs = { inherit inputs user unstable; };
     modules = [
       inputs.agenix.nixosModules.default
       inputs.nur.modules.nixos.default
@@ -20,13 +27,6 @@
       inputs.home-manager.nixosModules.home-manager
       {
         home-manager =
-          # allow use unstable pkgs in hm.
-          let
-            unstable = import inputs.nixpkgs-unstable {
-              inherit system;
-              config.allowUnfree = true;
-            };
-          in
           {
             useGlobalPkgs = true;
             useUserPackages = true;
@@ -47,7 +47,7 @@
   home = inputs.nixpkgs.lib.nixosSystem {
     # yakumo's home computer config
     inherit system;
-    specialArgs = { inherit inputs user; };
+    specialArgs = { inherit inputs user unstable; };
     modules = [
       inputs.agenix.nixosModules.default
       inputs.nur.modules.nixos.default
@@ -64,13 +64,6 @@
       inputs.home-manager.nixosModules.home-manager
       {
         home-manager =
-          # allow use unstable pkgs in hm.
-          let
-            unstable = import inputs.nixpkgs-unstable {
-              inherit system;
-              config.allowUnfree = true;
-            };
-          in
           {
             useGlobalPkgs = true;
             useUserPackages = true;

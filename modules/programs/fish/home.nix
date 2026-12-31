@@ -9,8 +9,8 @@ in
   programs.fish = {
     enable = true;
     shellAliases = {
-      os-switch = "sudo nixos-rebuild switch --flake '/home/yakumo/flakes#'";
-      os-test = "sudo nixos-rebuild test --flake '/home/yakumo/flakes#'";
+      os-switch = "sudo nixos-rebuild switch --flake '/home/yakumo/flakes#' --print-build-logs";
+      os-test = "sudo nixos-rebuild test --flake '/home/yakumo/flakes#' --print-build-logs";
       ops-shell = "nix develop '/home/yakumo/flakes#ops'";
       qt-shell = "nix develop '/home/yakumo/flakes#qt'";
       vault-dev = "[[ -f .envrc ]] || touch .envrc && " +
