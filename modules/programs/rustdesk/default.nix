@@ -18,4 +18,36 @@ let
 in
 {
   environment.systemPackages = [ rustdesk ];
+
+  # RustDesk 的 Wayland 键鼠注入依赖 root 的 --service（打开 /dev/uinput 并通过
+  # /tmp/RustDesk-service/ipc_uinput_* 提供 IPC）；只跑用户的 --server 时画面能看但
+  # 输入不生效。服务会自己发现当前图形会话并拉起该用户的 --server，所以不再在
+  # Hyprland 里重复启动 --server。
+  systemd.services.rustdesk = {
+    description = "RustDesk";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network.target" "systemd-user-sessions.service" ];
+    path = with pkgs; [
+      sudo
+      procps
+      gnugrep
+      gawk
+      coreutils
+      findutils
+      systemd
+    ];
+    serviceConfig = {
+      Type = "simple";
+      ExecStart = "${rustdesk}/bin/rustdesk --service";
+      Restart = "always";
+      RestartSec = 5;
+      KillMode = "mixed";
+      TimeoutStopSec = 30;
+      LimitNOFILE = 100000;
+      Environment = [
+        "PULSE_LATENCY_MSEC=60"
+        "PIPEWIRE_LATENCY=1024/48000"
+      ];
+    };
+  };
 }
