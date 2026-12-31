@@ -22,7 +22,7 @@
     };
   };
   networking.firewall.allowedUDPPorts = [ 80 443 8000 8080 8888 21118 ];
-  networking.firewall.allowedTCPPorts = [ 80 443 8000 8080 8888 21118 ];
+  networking.firewall.allowedTCPPorts = [ 80 443 8000 8080 8888 9090 21118 ];
   services = {
     openssh = {
       enable = true;
