@@ -139,8 +139,8 @@
   system = {
     autoUpgrade = {
       enable = false;
-      channel = "https://nixos.org/channels/nixos-26.05";
+      channel = "https://nixos.org/channels/nixos-26.11";
     };
-    stateVersion = "26.05";
+    stateVersion = "26.11";
   };
 }

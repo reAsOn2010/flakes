@@ -81,7 +81,7 @@
   };
   services = {
     xserver.xkb.options = "caps:escape";
-    dbus.packages = [ pkgs.gcr ];
+    dbus.packages = [ pkgs.gcr_4 ];
     getty.autologinUser = "${user}";
     gvfs.enable = true;
     pipewire = {
