@@ -96,12 +96,12 @@
     # cloud storage
     rclone
 
-    # bt client
+    # download
     deluge
+    openlist
+    aria2
 
     # NUR
-    nur.repos.xddxdd.baidupcs-go
-    # config.nur.repos.linyinfeng.rimePackages.rime-ice
   ];
 
   xdg.mimeApps = {

@@ -9,6 +9,9 @@ in
     # 复用系统 pkgs，这里再写一次会触发 “nixpkgs.overlays + useGlobalPkgs” 警告
     ../../modules/programs/games/home.nix
     ../../modules/programs/android/home.nix
+    ../../modules/programs/openlist/home.nix
+    ../../modules/programs/aria2/home.nix
+    ../../modules/programs/ariang/home.nix
   ];
   colorScheme = inputs.nix-colors.colorSchemes.catppuccin-latte;
   home = {

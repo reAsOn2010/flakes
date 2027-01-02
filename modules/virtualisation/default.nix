@@ -21,6 +21,27 @@
         exposedByDefault = false;
       };
     };
+    # 主机上的用户级服务没有 Docker 标签，用 file provider 加本机域名。
+    # 只在 .localhost 下匹配，其他设备访问要走 Tailscale。
+    dynamicConfigOptions = {
+      http.routers = {
+        openlist = {
+          rule = "Host(`openlist.localhost`)";
+          entryPoints = [ "web" ];
+          service = "openlist-host";
+        };
+        # aria2 的网页入口是 AriaNg；RPC 本身仍是 127.0.0.1:6800。
+        aria2 = {
+          rule = "Host(`aria2.localhost`)";
+          entryPoints = [ "web" ];
+          service = "aria2-ui-host";
+        };
+      };
+      http.services = {
+        "openlist-host".loadBalancer.servers = [ { url = "http://127.0.0.1:5244"; } ];
+        "aria2-ui-host".loadBalancer.servers = [ { url = "http://127.0.0.1:6888"; } ];
+      };
+    };
   };
   users.users.${user} = {
     extraGroups = [ "libvirtd" "docker" "vboxusers" ];
